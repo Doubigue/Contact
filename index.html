@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0D0D14" />
+  <meta name="description" content="Annuaire des employés Nexora Studio" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nexora Team" />
+  <title>Nexora Team</title>
+
+  <!-- ── MANIFEST INLINE via Blob ── -->
+  <script>
+    (function() {
+      const iconSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230D0D14'/><rect x='12' y='12' width='168' height='168' rx='32' fill='%2314141F'/><text x='96' y='115' font-family='serif' font-weight='bold' font-size='72' text-anchor='middle' fill='%237B6EF6'>N</text><circle cx='148' cy='52' r='14' fill='%23E8704A'/></svg>`;
+      const manifest = {
+        name: "Nexora Team — Annuaire Employés",
+        short_name: "Nexora Team",
+        description: "Annuaire des fiches employés de Nexora Studio",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0D0D14",
+        theme_color: "#0D0D14",
+        orientation: "portrait-primary",
+        icons: [{ src: "data:image/svg+xml," + iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }],
+        categories: ["productivity", "business"],
+        prefer_related_applications: false
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0D0D14;
+      --surface: #14141F;
+      --surface2: #1C1C2E;
+      --border: rgba(255,255,255,0.07);
+      --text: #F0EEF8;
+      --text-muted: #7A7A99;
+      --accent: #7B6EF6;
+      --accent2: #E8704A;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.6;
+    }
+
+    /* ── LOADER ── */
+    #loader {
+      position: fixed; inset: 0; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 20px; z-index: 1000;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem; letter-spacing: -0.02em; }
+    .loader-logo span { color: var(--accent); }
+    .loader-bar { width: 160px; height: 2px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+    .loader-bar::after {
+      content: ''; display: block; height: 100%; width: 40%;
+      background: var(--accent); border-radius: 2px;
+      animation: loaderSlide 1s ease-in-out infinite alternate;
+    }
+    @keyframes loaderSlide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+    /* ── APP ── */
+    #app { min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      padding: 28px 24px 0; position: sticky; top: 0; z-index: 100;
+      background: linear-gradient(to bottom, var(--bg) 80%, transparent);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .header-meta { font-size: 0.72rem; color: var(--text-muted); text-align: right; line-height: 1.5; }
+    .header-meta strong { display: block; color: var(--text); font-size: 0.8rem; }
+
+    .search-wrap { position: relative; margin-bottom: 18px; }
+    .search-wrap svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: 0.4; pointer-events: none; }
+    #search {
+      width: 100%; padding: 12px 16px 12px 42px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    #search::placeholder { color: var(--text-muted); }
+    #search:focus { border-color: var(--accent); }
+
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 18px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-btn {
+      flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--text-muted); font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+
+    main { padding: 0 16px 100px; flex: 1; }
+    .count { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 14px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .count strong { color: var(--accent); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (min-width: 480px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 768px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      animation: cardIn 0.4s ease both;
+    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(123,110,246,0.4); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card-avatar {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+      color: #fff; margin-bottom: 12px; letter-spacing: 0.03em;
+    }
+    .card-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; line-height: 1.3; margin-bottom: 3px; }
+    .card-poste { font-size: 0.7rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 10px; }
+    .card-dept { display: inline-block; font-size: 0.62rem; padding: 2px 8px; border-radius: 999px; background: var(--surface2); color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+    .status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .status-dot.actif { background: #4AE8A0; box-shadow: 0 0 6px #4AE8A0; }
+    .status-dot.télétravail { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+
+    /* ── MODAL ── */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 500; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+
+    .modal {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      max-height: 92vh; overflow-y: auto; z-index: 600;
+      background: var(--surface); border-radius: 24px 24px 0 0;
+      border: 1px solid var(--border); padding: 0 0 40px;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .modal.open { transform: translateY(0); }
+    @media (min-width: 600px) {
+      .modal { top: 50%; left: 50%; right: auto; bottom: auto; transform: translate(-50%, -40%) scale(0.95); width: 480px; border-radius: 24px; max-height: 85vh; }
+      .modal.open { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 0; }
+    .modal-header { padding: 20px 24px 0; display: flex; align-items: flex-start; gap: 16px; }
+    .modal-avatar { width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; color: #fff; flex-shrink: 0; }
+    .modal-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1.2; }
+    .modal-poste { color: var(--text-muted); font-size: 0.85rem; margin-top: 3px; }
+    .modal-close { margin-left: auto; background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; font-size: 1rem; transition: color 0.2s, background 0.2s; }
+    .modal-close:hover { color: var(--text); background: var(--border); }
+
+    .modal-body { padding: 20px 24px 0; }
+    .modal-bio { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; font-style: italic; margin-bottom: 20px; border-left: 2px solid var(--accent); padding-left: 14px; }
+    .modal-section-title { font-family: 'Syne', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .info-item { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px; }
+    .info-label { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .info-value { font-size: 0.8rem; font-weight: 500; word-break: break-word; }
+
+    .competences { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; }
+    .competence-tag { padding: 4px 11px; border-radius: 999px; font-size: 0.72rem; background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+
+    .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .btn { padding: 12px; border-radius: var(--radius-sm); border: none; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; transition: opacity 0.2s, transform 0.1s; }
+    .btn:hover { opacity: 0.85; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
+    .empty { text-align: center; padding: 60px 24px; color: var(--text-muted); }
+    .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty p { font-size: 0.9rem; }
+
+    .fab-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: linear-gradient(to top, var(--bg) 60%, transparent); pointer-events: none; }
+  </style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-logo">nexora<span>.</span></div>
+  <div class="loader-bar"></div>
+</div>
+
+<div id="app" style="opacity:0; transition: opacity 0.5s ease;">
+  <header>
+    <div class="header-top">
+      <div class="brand">nexora<span>.</span></div>
+      <div class="header-meta" id="header-meta"></div>
+    </div>
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="search" id="search" placeholder="Rechercher un employé…" autocomplete="off" />
+    </div>
+    <div class="filters" id="filters"></div>
+  </header>
+
+  <main>
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+  <div class="fab-bar"></div>
+</div>
+
+<div class="modal-backdrop" id="backdrop"></div>
+<div class="modal" id="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header" id="modal-header"></div>
+  <div class="modal-body" id="modal-body"></div>
+</div>
+
+<script>
+  // ══════════════════════════════════════════
+  // SERVICE WORKER INLINE (via Blob URL)
+  // ══════════════════════════════════════════
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+const CACHE_NAME = 'nexora-team-v1';
+const ASSETS = ['./', './index.html', './data.json'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', event => {
+  event.respondWith(
+    caches.match(event.request).then(cached => {
+      if (cached) return cached;
+      return fetch(event.request).then(response => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(c => c.put(event.request, clone));
+        }
+        return response;
+      });
+    }).catch(() => {
+      if (event.request.destination === 'document') return caches.match('./index.html');
+    })
+  );
+});
+`;
+    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl  = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swUrl)
+      .then(r => console.log('[PWA] SW enregistré', r.scope))
+      .catch(e => console.warn('[PWA] SW non enregistré (Blob SW nécessite un serveur HTTPS ou localhost)', e));
+  }
+
+  // ══════════════════════════════════════════
+  // APP
+  // ══════════════════════════════════════════
+  let allEmployes = [];
+  let filteredEmployes = [];
+  let activeFilter = 'Tous';
+
+  async function loadData() {
+    try {
+      const res = await fetch('data.json');
+      if (!res.ok) throw new Error('Erreur réseau');
+      return await res.json();
+    } catch (e) {
+      console.error('Impossible de charger data.json', e);
+      return null;
+    }
+  }
+
+  function renderGrid(employes) {
+    const grid  = document.getElementById('grid');
+    const count = document.getElementById('count');
+    if (!employes.length) {
+      grid.innerHTML = '';
+      count.innerHTML = '';
+      document.querySelector('.empty')?.remove();
+      grid.insertAdjacentHTML('beforebegin', `<div class="empty"><div class="empty-icon">🔍</div><p>Aucun résultat trouvé</p></div>`);
+      return;
+    }
+    document.querySelector('.empty')?.remove();
+    count.innerHTML = `<strong>${employes.length}</strong> employé${employes.length > 1 ? 's' : ''}`;
+    grid.innerHTML = employes.map((e, i) => `
+      <div class="card" style="animation-delay:${i * 60}ms" onclick="openModal(${e.id})">
+        <div class="card-avatar" style="background:${e.couleur}22; color:${e.couleur}; border:1px solid ${e.couleur}33">${e.avatar}</div>
+        <div class="card-name">${e.prenom}<br>${e.nom}</div>
+        <div class="card-poste">${e.poste}</div>
+        <div class="card-dept"><span class="status-dot ${e.statut}"></span>${e.departement}</div>
+      </div>`).join('');
+  }
+
+  function renderFilters(employes) {
+    const depts = ['Tous', ...new Set(employes.map(e => e.departement))];
+    document.getElementById('filters').innerHTML = depts.map(d =>
+      `<button class="filter-btn ${d === activeFilter ? 'active' : ''}" onclick="setFilter('${d}')">${d}</button>`
+    ).join('');
+  }
+
+  function setFilter(dept) {
+    activeFilter = dept;
+    applyFilters();
+    renderFilters(allEmployes);
+  }
+
+  function applyFilters() {
+    const q = document.getElementById('search').value.toLowerCase().trim();
+    filteredEmployes = allEmployes.filter(e => {
+      const matchDept   = activeFilter === 'Tous' || e.departement === activeFilter;
+      const matchSearch = !q || [e.prenom, e.nom, e.poste, e.departement, e.email].join(' ').toLowerCase().includes(q);
+      return matchDept && matchSearch;
+    });
+    renderGrid(filteredEmployes);
+  }
+
+  function openModal(id) {
+    const e = allEmployes.find(x => x.id === id);
+    if (!e) return;
+    const now   = new Date(), start = new Date(e.dateEmbauche);
+    const months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+    const years  = Math.floor(months / 12), remMonths = months % 12;
+    const anciennete = years > 0 ? `${years} an${years > 1 ? 's' : ''}${remMonths > 0 ? ` ${remMonths} mois` : ''}` : `${remMonths} mois`;
+
+    document.getElementById('modal-header').innerHTML = `
+      <div class="modal-avatar" style="background:${e.couleur}22;color:${e.couleur};border:1.5px solid ${e.couleur}44">${e.avatar}</div>
+      <div>
+        <div class="modal-name">${e.prenom} ${e.nom}</div>
+        <div class="modal-poste"><span class="status-dot ${e.statut}"></span>${e.poste} · ${e.departement}</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>`;
+
+    document.getElementById('modal-body').innerHTML = `
+      <p class="modal-bio">${e.bio}</p>
+      <div class="modal-section-title">Coordonnées</div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">Email</div><div class="info-value">${e.email}</div></div>
+        <div class="info-item"><div class="info-label">Téléphone</div><div class="info-value">${e.telephone}</div></div>
+        <div class="info-item"><div class="info-label">Localisation</div><div class="info-value">${e.localisation}</div></div>
+        <div class="info-item"><div class="info-label">Ancienneté</div><div class="info-value">${anciennete}</div></div>
+      </div>
+      <div class="modal-section-title">Compétences</div>
+      <div class="competences">${e.competences.map(c => `<span class="competence-tag">${c}</span>`).join('')}</div>
+      <div class="action-buttons">
+        <a href="mailto:${e.email}" class="btn btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Envoyer email
+        </a>
+        <a href="tel:${e.telephone.replace(/\s/g,'')}" class="btn btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6 6l.85-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Appeler
+        </a>
+      </div>`;
+
+    document.getElementById('modal').classList.add('open');
+    document.getElementById('backdrop').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    document.getElementById('backdrop').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  async function init() {
+    const data = await loadData();
+    if (!data) {
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('app').style.opacity = '1';
+      document.getElementById('grid').innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div><p>Impossible de charger data.json</p></div>';
+      return;
+    }
+    allEmployes     = data.employes;
+    filteredEmployes = [...allEmployes];
+    document.getElementById('header-meta').innerHTML = `<strong>${data.entreprise}</strong>${data.slogan}`;
+    renderFilters(allEmployes);
+    renderGrid(allEmployes);
+    document.getElementById('search').addEventListener('input', applyFilters);
+    document.getElementById('backdrop').addEventListener('click', closeModal);
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('app').style.opacity = '1';
+    }, 800);
+  }
+
+  init();
+</script>
+</body>
+</html>
